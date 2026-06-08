@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Facture {{ facture.numero }}</title>
+  <style>
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 12px; color: #333; }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .header { display: block; margin-bottom: 30px; }
+    .label { color: #888; font-size: 10px; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th { background: #222; color: #fff; padding: 8px; text-align: left; font-size: 11px; }
+    td { padding: 7px 8px; border-bottom: 1px solid #eee; }
+    .text-right { text-align: right; }
+    .total-row td { font-weight: bold; border-top: 2px solid #222; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; }
+    .badge-success { background: #d4edda; color: #155724; }
+    .badge-danger { background: #f8d7da; color: #721c24; }
+    .badge-warning { background: #fff3cd; color: #856404; }
+    .badge-secondary { background: #e2e3e5; color: #383d41; }
+    .footer { margin-top: 40px; font-size: 10px; color: #999; text-align: center; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>FACTURE {{ facture.numero }}</h1>
+  <p class="label">
+    Statut :
+    {% if facture.statut == 'payee' %}<span class="badge badge-success">Payée</span>
+    {% elif facture.statut == 'retard' %}<span class="badge badge-danger">En retard</span>
+    {% elif facture.statut == 'partielle' %}<span class="badge badge-warning">Partielle</span>
+    {% else %}<span class="badge badge-secondary">En attente</span>{% endif %}
+  </p>
+</div>
+
+<table style="margin-top:0">
+  <tr>
+    <td>
+      <p class="label">Client</p>
+      <strong>{{ facture.client.nom }}</strong><br>
+      {{ facture.client.email }}<br>
+      {{ facture.client.adresse|linebreaksbr }}
+    </td>
+    <td class="text-right">
+      <p class="label">Date d'émission</p>
+      {{ facture.date_emission|date:"d/m/Y" }}<br><br>
+      <p class="label">Date d'échéance</p>
+      {{ facture.date_echeance|date:"d/m/Y" }}
+    </td>
+  </tr>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Description</th>
+      <th class="text-right">Quantité</th>
+      <th class="text-right">Prix unitaire</th>
+      <th class="text-right">Total HT</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for ligne in facture.lignes.all %}
+    <tr>
+      <td>{{ ligne.description }}</td>
+      <td class="text-right">{{ ligne.quantite }}</td>
+      <td class="text-right">{{ ligne.prix_unitaire|floatformat:0 }} FCFA</td>
+      <td class="text-right">{{ ligne.total_ht|floatformat:0 }} FCFA</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3" class="text-right">Sous-total HT</td><td class="text-right">{{ facture.sous_total|floatformat:0 }} FCFA</td></tr>
+    <tr><td colspan="3" class="text-right">TVA {{ facture.taux_tva }}%</td><td class="text-right">{{ facture.montant_tva|floatformat:0 }} FCFA</td></tr>
+    <tr class="total-row"><td colspan="3" class="text-right">TOTAL TTC</td><td class="text-right">{{ facture.total_ttc|floatformat:0 }} FCFA</td></tr>
+    <tr><td colspan="3" class="text-right">Solde dû</td><td class="text-right">{{ facture.solde_du|floatformat:0 }} FCFA</td></tr>
+  </tfoot>
+</table>
+
+{% if facture.notes %}
+<p style="margin-top:20px"><strong>Notes :</strong> {{ facture.notes }}</p>
+{% endif %}
+
+<div class="footer">Document généré automatiquement — {{ facture.numero }}</div>
+
+</body>
+</html>

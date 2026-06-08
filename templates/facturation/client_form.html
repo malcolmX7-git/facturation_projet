@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Modifier{% else %}Nouveau{% endif %} client{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="fw-bold mb-4">{% if object %}Modifier {{ object.nom }}{% else %}Nouveau client{% endif %}</h4>
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label">{{ field.label }}</label>
+              <div>{{ field }}</div>
+              {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-dark">Enregistrer</button>
+          <a href="{% url 'client_list' %}" class="btn btn-outline-secondary ms-2">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('input,select,textarea').forEach(el => el.classList.add('form-control'));
+</script>
+{% endblock %}

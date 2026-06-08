@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<h3 class="mb-4 fw-bold">Tableau de bord</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="fw-bold">{{ total_factures }}</h2>
+        <p class="text-muted mb-0">Total factures</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center border-0 shadow-sm bg-success bg-opacity-10">
+      <div class="card-body">
+        <h2 class="fw-bold text-success">{{ factures_payees }}</h2>
+        <p class="text-muted mb-0">Payées</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center border-0 shadow-sm bg-danger bg-opacity-10">
+      <div class="card-body">
+        <h2 class="fw-bold text-danger">{{ factures_retard }}</h2>
+        <p class="text-muted mb-0">En retard</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Dernières factures</span>
+    <a href="{% url 'facture_create' %}" class="btn btn-sm btn-dark">+ Nouvelle</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Numéro</th><th>Client</th><th>Date</th><th>Statut</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in dernieres_factures %}
+        <tr>
+          <td><strong>{{ f.numero }}</strong></td>
+          <td>{{ f.client }}</td>
+          <td>{{ f.date_emission|date:"d/m/Y" }}</td>
+          <td>
+            {% if f.statut == 'payee' %}<span class="badge bg-success">Payée</span>
+            {% elif f.statut == 'retard' %}<span class="badge bg-danger">En retard</span>
+            {% elif f.statut == 'partielle' %}<span class="badge bg-warning text-dark">Partielle</span>
+            {% else %}<span class="badge bg-secondary">En attente</span>{% endif %}
+          </td>
+          <td><a href="{% url 'facture_detail' f.pk %}" class="btn btn-sm btn-outline-dark">Voir</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Aucune facture pour l'instant.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

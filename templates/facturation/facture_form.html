@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{% if facture %}Modifier{% else %}Nouvelle{% endif %} facture{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">{% if facture %}Modifier {{ facture.numero }}{% else %}Nouvelle facture{% endif %}</h3>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Informations générales</div>
+        <div class="card-body">
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label">{{ field.label }}</label>
+              <div>{{ field }}</div>
+              {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Lignes de facturation</div>
+        <div class="card-body">
+          {{ formset.management_form }}
+          {% for ligne_form in formset %}
+            <div class="border rounded p-3 mb-3 position-relative">
+              {% if ligne_form.instance.pk %}
+                <div class="form-check position-absolute top-0 end-0 m-2">
+                  {{ ligne_form.DELETE }}
+                  <label class="form-check-label text-danger small">Supprimer</label>
+                </div>
+              {% endif %}
+              {% for field in ligne_form.visible_fields %}
+                <div class="mb-2">
+                  <label class="form-label small">{{ field.label }}</label>
+                  <div>{{ field }}</div>
+                </div>
+              {% endfor %}
+              {{ ligne_form.id }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <button type="submit" class="btn btn-dark">Enregistrer</button>
+    <a href="{% url 'facture_list' %}" class="btn btn-outline-secondary ms-2">Annuler</a>
+  </div>
+</form>
+
+<script>
+document.querySelectorAll('input,select,textarea').forEach(el => {
+  if(el.type !== 'checkbox') el.classList.add('form-control');
+});
+</script>
+{% endblock %}
